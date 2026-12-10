@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14123a">
+<title>Joe's Donation Choice</title>
+<style>
+:root{--bg:#14123a;--card:#221f57;--ink:#f6f5ff;--muted:#bbb7e6;--gold:#ffc94a;--teal:#3ee6c4;--pink:#ff6fa5;--good:#2fd58a;--bad:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.45;
+background:radial-gradient(circle at 15% 0%,#3a2f8f 0,transparent 55%),radial-gradient(circle at 100% 100%,#17506b 0,transparent 55%),var(--bg);
+min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+.screen{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:2rem;line-height:1.15;margin-bottom:12px}
+h2{font-size:1.4rem;line-height:1.25;margin-bottom:18px}
+h3{font-size:1.15rem;margin:30px 0 12px;color:var(--gold)}
+p{color:var(--muted)}
+.center{text-align:center;min-height:75vh;min-height:75dvh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.emoji{font-size:4rem;margin-bottom:14px}
+button,.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px 18px;font:inherit;font-weight:700;font-size:1.08rem;cursor:pointer;text-align:center;text-decoration:none;touch-action:manipulation}
+.primary{background:var(--gold);color:#2b2100;margin-top:24px}
+.dots{display:flex;gap:8px;margin-bottom:22px}
+.dots i{flex:1;height:7px;border-radius:9px;background:#ffffff22}
+.dots i.on{background:var(--teal)}
+.answer{background:var(--card);color:var(--ink);border:2px solid #ffffff1f;margin-bottom:12px;text-align:left}
+.answer:disabled{cursor:default;opacity:.55}
+.answer.right{border-color:var(--good);background:#14503f;opacity:1}
+.answer.right::after{content:" ✓";float:right}
+.answer.wrong{border-color:var(--bad);background:#5a2438;opacity:1}
+.answer.wrong::after{content:" ✗";float:right}
+.result{margin-top:8px;background:#ffffff10;border-radius:16px;padding:16px}
+.result strong{display:block;font-size:1.25rem;margin-bottom:4px}
+.count{font-size:9rem;font-weight:900;line-height:1;color:var(--gold);margin-top:24px;text-shadow:0 0 40px #ffc94a88}
+.count.pop{animation:pop 1s ease both}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.6);opacity:.15}}
+.hero{text-align:center;padding:18px 0 6px}
+.name{font-size:clamp(3rem,17vw,4.6rem);font-weight:900;line-height:1;margin:10px 0 14px;
+background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;animation:zoom .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border-radius:16px;padding:16px 12px;text-align:center}
+.stat b{display:block;font-size:1.75rem;color:var(--teal)}
+.stat span{font-size:.88rem;color:var(--muted)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.card strong{display:block;margin-bottom:3px}
+footer{margin-top:28px;font-size:.78rem;text-align:center;color:var(--muted)}
+footer a{color:var(--teal)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="start" class="screen center">
+<div class="emoji">🎁</div>
+<h1>This year, it's Joe's pick!</h1>
+<p>Before you find out which organization I chose, take a quick 3-question quiz.</p>
+<button class="primary" id="begin">Start the quiz</button>
+</section>
+
+<section id="quiz" class="screen" hidden>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<p id="num"></p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<div id="result" class="result" aria-live="polite" hidden><strong id="verdict"></strong><p id="why"></p></div>
+<button class="primary" id="next" hidden></button>
+</section>
+
+<section id="countdown" class="screen center" hidden>
+<p id="score"></p>
+<h1>The organization I chose is…</h1>
+<div class="count" id="count" aria-live="assertive"></div>
+</section>
+
+<section id="reveal" class="screen" hidden>
+<div class="hero">
+<p>The organization I chose is</p>
+<div class="name">STEM Next!</div>
+<p>A national nonprofit working to open up science, technology, engineering and math to all young people through afterschool and summer programs.</p>
+</div>
+
+<h3>The big numbers</h3>
+<div class="grid">
+<div class="stat"><b>15M+</b><span>young people engaged in STEM</span></div>
+<div class="stat"><b>200K+</b><span>afterschool and summer programs impacted</span></div>
+<div class="stat"><b>450K+</b><span>out-of-school educators supported</span></div>
+<div class="stat"><b>50</b><span>states reached</span></div>
+</div>
+
+<h3>Who it reaches</h3>
+<div class="card"><strong>👧 Girls</strong><p>Its Million Girls Moonshot set out to reach 1 million girls. It engaged 5.5 million young people, including 2.65 million girls.</p></div>
+<div class="card"><strong>🏘️ Underserved youth</strong><p>The Moonshot was designed to break down barriers for girls of color and other underrepresented young people.</p></div>
+<div class="card"><strong>🧑‍🏫 The adults who teach them</strong><p>Training and resources help local afterschool and summer staff lead STEM with confidence.</p></div>
+
+<h3>Does it work?</h3>
+<div class="grid">
+<div class="stat"><b>79%</b><span>of youth in supported programs reported gains in STEM engagement</span></div>
+<div class="stat"><b>78%</b><span>of educators in Moonshot programs saw critical thinking improve</span></div>
+</div>
+
+<h3>Why I trust it</h3>
+<div class="card"><strong>⭐⭐⭐⭐ Charity Navigator</strong><p>Rated 4 out of 4 stars.</p></div>
+<div class="card"><strong>🚀 What's next</strong><p>The goal is to reach 20 million more young people by 2030.</p></div>
+
+<a class="btn primary" href="https://give.stemnext.org/page/GIVE" target="_blank" rel="noopener">Donate to STEM Next</a>
+<a class="btn answer" style="margin-top:12px;text-align:center" href="https://stemnext.org/" target="_blank" rel="noopener">Visit stemnext.org</a>
+<footer>
+Made by Joe for our family. This is not an official STEM Next website.<br>
+Sources: <a href="https://stemnext.org/">STEM Next home</a>,
+<a href="https://stemnext.org/what-we-do/our-impact/">impact</a>,
+<a href="https://stemnext.org/what-we-do/our-work/million-girls-moonshot/">Million Girls Moonshot</a>,
+<a href="https://www.charitynavigator.org/ein/814834326">Charity Navigator</a>
+</footer>
+</section>
+</main>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+const QUESTIONS = [
+{q:"What share of U.S. kids have access to out-of-school STEM experiences proven to build interest, skills and career readiness?",
+a:["13%","38%","64%"], c:0, why:"Just 13%. Most kids are missing out."},
+{q:"How many job postings require skills like problem solving and teamwork?",
+a:["4 in 10","6 in 10","9 in 10"], c:2, why:"9 in 10. Hands-on learning helps kids build them."},
+{q:"One national effort set out to get 1 million girls into STEM. How many girls has it engaged?",
+a:["About 500,000","About 1.1 million","About 2.65 million"], c:2, why:"About 2.65 million, far past the original goal."}
+];
+const $ = id => document.getElementById(id);
+let index = 0, score = 0;
+
+function show(id){
+["start","quiz","countdown","reveal"].forEach(s => $(s).hidden = s !== id);
+window.scrollTo(0,0);
+}
+function render(){
+const item = QUESTIONS[index];
+$("num").textContent = `Question ${index+1} of ${QUESTIONS.length}`;
+$("question").textContent = item.q;
+document.querySelectorAll(".dots i").forEach((d,i) => d.classList.toggle("on", i <= index));
+$("result").hidden = $("next").hidden = true;
+$("answers").replaceChildren(...item.a.map((text,i) => {
+const b = document.createElement("button");
+b.className = "answer"; b.textContent = text; b.onclick = () => pick(i);
+return b;
+}));
+}
+function pick(i){
+const item = QUESTIONS[index], buttons = [...$("answers").children], ok = i === item.c;
+buttons.forEach(b => b.disabled = true);
+buttons[item.c].classList.add("right");
+if(ok) score++; else buttons[i].classList.add("wrong");
+$("verdict").textContent = ok ? "🎉 Correct!" : "❌ Not quite";
+$("verdict").style.color = ok ? "var(--good)" : "var(--bad)";
+$("why").textContent = item.why;
+$("next").textContent = index === QUESTIONS.length-1 ? "Reveal Joe's pick 🥁" : "Next question";
+$("result").hidden = $("next").hidden = false;
+$("next").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function countdown(){
+$("score").textContent = `You got ${score} out of ${QUESTIONS.length}!`;
+show("countdown");
+const el = $("count"); el.textContent = "";
+let n = 5;
+const tick = () => {
+if(n === 0){ show("reveal"); confetti(); return; }
+el.textContent = n--;
+el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+if(navigator.vibrate) navigator.vibrate(40);
+setTimeout(tick, 1000);
+};
+setTimeout(tick, 900);
+}
+function confetti(){
+if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+const c = $("confetti"), x = c.getContext("2d");
+c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+const colors = ["#ffc94a","#3ee6c4","#ff6fa5","#8f7bff","#ffffff"];
+const bits = Array.from({length:160}, (_,i) => ({
+x:Math.random()*c.width, y:-Math.random()*c.height, w:5+Math.random()*6,
+v:2+Math.random()*4, s:Math.random()*2-1, r:Math.random()*6, col:colors[i%colors.length]}));
+const start = performance.now();
+(function frame(t){
+x.clearRect(0,0,c.width,c.height);
+bits.forEach(b => {
+b.y += b.v; b.x += b.s; b.r += .1;
+x.fillStyle = b.col; x.fillRect(b.x, b.y, b.w, b.w*Math.abs(Math.sin(b.r))+1);
+});
+if(t - start < 5000) requestAnimationFrame(frame); else c.hidden = true;
+})(start);
+}
+$("begin").onclick = () => { show("quiz"); render(); };
+$("next").onclick = () => { if(++index < QUESTIONS.length){ render(); window.scrollTo(0,0); } else countdown(); };
+</script>
+</body>
+</html>
